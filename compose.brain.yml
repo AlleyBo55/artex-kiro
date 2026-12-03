@@ -1,0 +1,19 @@
+# Optional Ollama sidecar for "brain" mode (scripts/enable-brain.sh).
+# Gives the ARTEX web app a local planner model, so no API key is needed.
+# Not used by the Kiro MCP path, which needs no model at all.
+services:
+  artex:
+    depends_on:
+      ollama:
+        condition: service_started
+
+  ollama:
+    image: ollama/ollama:latest
+    networks:
+      - default
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama-models:

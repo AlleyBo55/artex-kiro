@@ -1,0 +1,6 @@
+.artex/
+out/
+install-path.txt
+.env
+*.env
+.DS_Store

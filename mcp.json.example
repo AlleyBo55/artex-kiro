@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "artex": {
+      "command": "node",
+      "args": ["/absolute/path/to/ARTEX/mcp/kiro/server.mjs"],
+      "env": {
+        "ARTEX_ENV_FILE": "/absolute/path/to/ARTEX/.env",
+        "ARTEX_RUNNER_URL": "http://127.0.0.1:8789"
+      }
+    }
+  }
+}

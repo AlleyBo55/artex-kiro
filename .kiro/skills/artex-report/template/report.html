@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Assessment Report — {{system_name}}</title>
+<style>
+  :root {
+    --ink: #19161D; --ink2: #4A464F; --mute: #5E5966;
+    --line: #DCD9E1; --line2: #E9E7ED; --soft: #F6F5F8; --soft2: #EDEBF1;
+    --dark: #19161D; --dark2: #46267F; --deep: #0F0D13;
+    --brand: #723ACC; --brand2: #8E48FF; --brandsoft: #F3EDFF;
+    --k: #B3261E; --ks: #FBE9E7;
+    --t: #CF5310; --ts: #FDEDE1;
+    --s: #B57A14; --ss: #FBF1D9;
+    --r: #2A6AAF; --rs: #E5EEF8;
+    --i: #5E6A79; --is: #ECEFF3;
+    --ok: #1E7A4C; --oks: #E3F2EA;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  /* ---------- Print page ---------- */
+  @page {
+    size: A4;
+    margin: 21mm 15mm 19mm;
+    @top-left {
+      content: "Security Assessment Report";
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 7.5pt; font-weight: 700; letter-spacing: .06em; color: #19161D;
+      vertical-align: bottom; padding-bottom: 5mm;
+    }
+    @top-right {
+      content: "CONFIDENTIAL";
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 7pt; font-weight: 700; letter-spacing: .16em; color: #B3261E;
+      vertical-align: bottom; padding-bottom: 5mm;
+    }
+    @bottom-left {
+      content: "As of {{as_of}}";
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 7.5pt; color: #5E5966;
+      vertical-align: top; padding-top: 5mm;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 7.5pt; color: #5E5966;
+      vertical-align: top; padding-top: 5mm;
+    }
+  }
+  @page :first {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  /* ---------- Base ---------- */
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: #fff; color: var(--ink);
+    font-family: var(--sans); font-size: 10pt; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  p { margin: 0 0 2.6mm; }
+  a { color: inherit; text-decoration: none; }
+  strong, b { font-weight: 700; }
+  code {
+    font-family: var(--mono); font-size: .86em;
+    background: var(--soft); border: 1px solid var(--line2); border-radius: 2px;
+    padding: 0 .5mm; white-space: nowrap;
+  }
+  pre {
+    font-family: var(--mono); font-size: 8.2pt; line-height: 1.5;
+    background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--brand);
+    padding: 2.4mm 3mm; margin: 1.5mm 0 2.5mm; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .ic { width: 3.8mm; height: 3.8mm; flex: 0 0 auto; }
+  .hb { width: 3mm; height: 3mm; flex: 0 0 auto; }
+  .kicker {
+    font-size: 7.3pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--mute); margin-bottom: 1.6mm;
+  }
+
+  /* ---------- Screen ---------- */
+  @media screen {
+    body { background: #DAD7E0; padding: 8mm 0; }
+    .sheet { width: 210mm; max-width: 100%; margin: 0 auto 8mm; background: #fff; box-shadow: 0 2px 18px rgba(15, 13, 19, .26); }
+    .body-sheet { padding: 18mm 15mm; }
+    .sheet.cover { min-height: 297mm; }
+    .pb { margin-top: 16mm !important; }
+  }
+  @media screen and (max-width: 820px) { code { white-space: normal; } }
+  @media print {
+    .sheet.cover { width: 210mm; height: 296.6mm; }
+    .pb { break-before: page; margin-top: 0 !important; }
+    .pbp { break-before: page; margin-top: 0 !important; }
+  }
+
+  /* ---------- Cover ---------- */
+  .sheet.cover {
+    position: relative; display: flex; flex-direction: column; overflow: hidden; break-after: page;
+    color: #fff; padding: 16mm 18mm 0;
+    background: linear-gradient(158deg, #2B1A4D 0%, #19161D 46%, #0F0D13 100%);
+  }
+  .cover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.4mm; background: linear-gradient(90deg, #8E48FF 0%, #C6A0FF 100%); }
+  .cv-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .cv-bar { position: relative; display: flex; justify-content: space-between; align-items: center; }
+  .cv-kicker {
+    display: flex; align-items: center; gap: 3mm;
+    font-size: 8pt; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: #fff;
+  }
+  .cv-kicker::before { content: ""; width: 3.2mm; height: 3.2mm; background: var(--brand2); }
+  .cv-class {
+    font-size: 7.2pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+    border: 1px solid rgba(198, 160, 255, .75); padding: 1.4mm 4mm; border-radius: 10mm;
+  }
+  .cv-title { position: relative; margin-top: auto; max-width: 152mm; }
+  .cv-rule { width: 18mm; height: 1.2mm; background: var(--brand2); margin-bottom: 8mm; }
+  .cv-title h1 { font-weight: 700; font-size: 37pt; line-height: 1.06; margin: 0; color: #fff; letter-spacing: -.032em; }
+  .cv-sub { margin: 7mm 0 0; font-size: 12.5pt; line-height: 1.5; color: #D5CEE6; max-width: 124mm; }
+  .cv-facts {
+    position: relative; margin-top: 22mm; display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 8mm;
+    border-top: 1px solid rgba(255, 255, 255, .3); padding: 5.5mm 0 13mm;
+  }
+  .cv-facts span { display: block; font-size: 7pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #B7A3E6; margin-bottom: 1.8mm; }
+  .cv-facts b { display: block; font-size: 10.5pt; font-weight: 400; line-height: 1.4; color: #fff; }
+
+  /* ---------- About this document ---------- */
+  .front-grid { display: grid; grid-template-columns: 62mm 1fr; column-gap: 11mm; align-items: start; }
+  .meta { margin: 0; border-top: 1.2pt solid var(--dark); }
+  .meta > div { padding: 2.7mm 0 2.9mm; border-bottom: 1px solid var(--line); }
+  .meta dt { font-size: 7.1pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin-bottom: .9mm; }
+  .meta dd { margin: 0; font-size: 9.4pt; line-height: 1.45; }
+  .toc { list-style: none; margin: 0; padding: 0; border-top: 1.2pt solid var(--dark); }
+  .toc li { border-bottom: 1px solid var(--line); }
+  .toc a { display: grid; grid-template-columns: 14mm 1fr; align-items: start; padding: 2.9mm 0 3.1mm; }
+  .toc .no { font-size: 13pt; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; color: var(--brand); }
+  .toc .t { display: block; font-size: 10.4pt; font-weight: 700; line-height: 1.3; color: var(--dark); }
+  .toc .d { display: block; font-size: 8.6pt; line-height: 1.4; color: var(--mute); margin-top: .5mm; }
+  .cv-note {
+    margin-top: 9mm; display: grid; grid-template-columns: auto 1fr; column-gap: 3.5mm; align-items: start;
+    border: 1px solid #E3C77A; border-left: 3px solid var(--s); background: #FFF9EA;
+    padding: 3.8mm 4.6mm; font-size: 9pt; line-height: 1.5; color: #4A3A12; break-inside: avoid;
+  }
+  .cv-note .ic { width: 4.6mm; height: 4.6mm; color: var(--s); margin-top: .3mm; }
+  .cv-note b { color: #6B4E08; }
+
+  /* ---------- Sections ---------- */
+  .sec + .sec { margin-top: 7.5mm; }
+  .sec-head {
+    display: grid; grid-template-columns: 15mm 1fr; column-gap: 5mm; align-items: center;
+    margin: 0 0 5.5mm; padding-bottom: 4mm; border-bottom: 1.2pt solid var(--dark);
+    break-inside: avoid; break-after: avoid;
+  }
+  .sec-no {
+    width: 15mm; height: 15mm; align-self: start; border-radius: 3.6mm;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #A56BFF 0%, #8E48FF 48%, #6A2FD6 100%);
+    color: #fff; font-size: 15pt; font-weight: 700; line-height: 1; letter-spacing: -.02em;
+  }
+  .sec-no .ic { width: 6.4mm; height: 6.4mm; }
+  .sec-head .kicker { color: var(--brand); margin-bottom: 1.2mm; }
+  .sec-head h2 { font-weight: 700; font-size: 15.5pt; line-height: 1.22; color: var(--dark); margin: 0; letter-spacing: -.02em; }
+  .sub-h {
+    display: flex; align-items: center; gap: 2.6mm;
+    font-size: 10.6pt; font-weight: 700; color: var(--dark); margin: 6.5mm 0 2.8mm; line-height: 1.3; break-after: avoid;
+  }
+  .sub-h::before { content: ""; flex: 0 0 auto; width: 2.4mm; height: 2.4mm; border-radius: .6mm; background: var(--brand2); }
+  .sub-h::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
+  .sub-h:first-child { margin-top: 0; }
+  .intro { font-size: 10.4pt; line-height: 1.52; color: var(--ink2); margin-bottom: 5mm; max-width: 165mm; }
+
+  /* ---------- Executive summary ---------- */
+  .exec { display: grid; grid-template-columns: 1fr 60mm; column-gap: 7mm; align-items: start; margin-bottom: 5mm; }
+  .lead { font-size: 12.4pt; font-weight: 500; line-height: 1.4; letter-spacing: -.01em; color: var(--dark); margin-bottom: 3.8mm; }
+  .risk { margin-top: 3.8mm; border-left: 3px solid var(--brand2); background: var(--soft); padding: 3.2mm 4.2mm; break-inside: avoid; }
+  .risk .kicker { color: var(--brand); margin-bottom: 1mm; }
+  .risk p { margin: 0; font-size: 9.6pt; line-height: 1.46; }
+  .glance { border: 1px solid var(--line); border-top: 3px solid var(--dark); padding: 4.2mm 4.6mm; background: #fff; }
+  .glance .kicker { margin-bottom: 3.2mm; }
+  .donut-row { display: grid; grid-template-columns: 26mm 1fr; column-gap: 3.6mm; align-items: center; }
+  .donut { width: 26mm; height: 26mm; display: block; }
+  .lg { list-style: none; margin: 0; padding: 0; font-size: 8.6pt; }
+  .lg li { display: grid; grid-template-columns: 3mm 1fr auto; column-gap: 2mm; align-items: center; padding: .8mm 0; border-bottom: 1px solid var(--line2); }
+  .lg li:last-child { border-bottom: 0; }
+  .lg .sw { width: 2.6mm; height: 2.6mm; border-radius: 1px; }
+  .glance-ok {
+    margin: 4mm -4.6mm -4.2mm; padding: 3mm 4.6mm; background: var(--oks); border-top: 1px solid #B9DDC9;
+    display: flex; gap: 3mm; align-items: center; font-size: 8.7pt; line-height: 1.35; color: #174F33;
+  }
+  .glance-ok .n { font-size: 19pt; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: var(--ok); }
+
+  .sevrows { border-top: 1.2pt solid var(--dark); }
+  .sevrow { display: grid; grid-template-columns: 39mm 1fr; align-items: stretch; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .sevtag { display: grid; grid-template-columns: 9mm 1fr; column-gap: 2.6mm; align-items: center; padding: 2.4mm 3.2mm; color: #fff; background: var(--c); }
+  .sevtag .n { font-size: 18pt; font-weight: 700; letter-spacing: -.02em; line-height: 1; text-align: center; }
+  .sevtag .l { font-size: 7.1pt; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; line-height: 1.25; }
+  .sevtxt { padding: 2.4mm 0 2.4mm 4.4mm; font-size: 9.4pt; line-height: 1.44; display: flex; align-items: center; }
+  .sevtxt .ref { color: var(--mute); font-size: 8.2pt; white-space: nowrap; }
+  .c-k { --c: var(--k); } .c-t { --c: var(--t); } .c-s { --c: var(--s); } .c-r { --c: var(--r); } .c-i { --c: var(--i); } .c-ok { --c: var(--ok); }
+
+  .decision {
+    margin-top: 6mm; color: #fff; padding: 5mm 6mm 5.2mm; break-inside: avoid;
+    background: radial-gradient(ellipse 95mm 60mm at 100% 0%, rgba(142, 72, 255, .42) 0%, rgba(142, 72, 255, 0) 100%), #19161D;
+    border-top: 1.2mm solid var(--brand2);
+    display: grid; grid-template-columns: 37mm 1fr 1fr; column-gap: 6mm; align-items: start;
+  }
+  .decision h3 { font-weight: 700; font-size: 13pt; line-height: 1.22; letter-spacing: -.018em; color: #fff; margin: 0; }
+  .decision .col { border-left: 1px solid rgba(255, 255, 255, .24); padding-left: 6mm; font-size: 9.3pt; line-height: 1.44; }
+  .decision .when { display: inline-block; font-size: 7pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--deep); background: #C6A0FF; border: 0; padding: .9mm 2.4mm; border-radius: 2px; margin: 0 0 2.4mm; }
+  .decision ol { margin: 0; padding-left: 4.5mm; }
+  .decision li { margin: 0 0 1.2mm; padding-left: .6mm; }
+  .decision li::marker { color: #C6A0FF; font-weight: 700; }
+  .decision p { margin: 0; }
+
+  /* ---------- Tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.42; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th {
+    font-size: 7.2pt; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; text-align: left;
+    color: var(--dark); background: var(--soft2); padding: 2.4mm 2.8mm;
+    border-top: 1.2pt solid var(--dark); border-bottom: 1px solid #C4C0CE;
+  }
+  td { padding: 2.3mm 2.8mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #FBFAFC; }
+  td.no { font-size: 9.6pt; font-weight: 700; color: var(--dark); white-space: nowrap; }
+  td .ttl { font-weight: 700; color: var(--dark); }
+  td .dsc { display: block; font-size: 8.3pt; color: var(--mute); margin-top: .4mm; }
+  .nw { white-space: nowrap; }
+  .reg td { padding: 1.7mm 2.8mm; }
+  .plan { font-size: 8.8pt; line-height: 1.4; }
+  .plan td { padding: 1.8mm 2.8mm; }
+  .plan .rel { display: block; font-size: 8pt; color: var(--mute); margin-top: .9mm; }
+  .plan .rel .when { margin: 0 2mm 0 0; }
+
+  .badge { display: inline-block; font-size: 7pt; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #fff; background: var(--c); padding: .9mm 2.4mm; border-radius: 2px; white-space: nowrap; line-height: 1.3; }
+  .status { display: inline-flex; align-items: center; gap: 1.5mm; font-size: 8.2pt; color: var(--ink2); white-space: nowrap; }
+  .status .hb { color: var(--dark); }
+  .legend { display: flex; flex-wrap: wrap; gap: 1mm 5mm; margin-top: 2.6mm; font-size: 8pt; color: var(--mute); }
+  .legend span { display: inline-flex; align-items: center; gap: 1.5mm; }
+  .legend .hb { color: var(--dark); }
+
+  /* ---------- Finding map ---------- */
+  .heat { display: grid; grid-template-columns: 40mm repeat(5, 1fr); border: 1px solid var(--line); border-top: 0; font-size: 8.8pt; break-inside: avoid; }
+  .heat > div { padding: 2mm 1.6mm; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 11mm; display: flex; align-items: center; gap: 1mm; flex-wrap: wrap; }
+  .heat .ha { padding-left: 2.8mm; }
+  .heat > div:nth-child(6n) { border-right: 0; }
+  .heat > div:nth-last-child(-n+6) { border-bottom: 0; }
+  .heat .hh { min-height: 0; padding: 2.2mm 2mm; justify-content: center; font-size: 7.1pt; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #fff; background: var(--c); border-right-color: rgba(255, 255, 255, .35); }
+  .heat .hh.corner { background: var(--dark); justify-content: flex-start; padding-left: 2.8mm; }
+  .heat .ha { font-weight: 700; color: var(--dark); background: var(--soft); line-height: 1.3; }
+  .heat .on.c-k { background: var(--ks); } .heat .on.c-t { background: var(--ts); } .heat .on.c-s { background: var(--ss); }
+  .heat .on.c-r { background: var(--rs); } .heat .on.c-i { background: var(--is); }
+  .chip { display: inline-flex; align-items: center; gap: .9mm; background: #fff; color: var(--c); border: 1px solid var(--c); border-radius: 9px; padding: .3mm 1.6mm .3mm 1.1mm; font-size: 7.8pt; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+  .chip .hb { width: 2.5mm; height: 2.5mm; }
+
+  /* ---------- Scope ---------- */
+  .quad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4mm; }
+  .q.w3 { grid-column: span 3; } .q.w4 { grid-column: span 4; } .q.w2 { grid-column: span 2; }
+  .q { border: 1px solid var(--line); border-top: 3px solid var(--c); padding: 3.6mm 4.4mm 3.4mm; background: #fff; break-inside: avoid; }
+  .q-h { display: flex; align-items: center; gap: 2.6mm; font-weight: 700; font-size: 10.6pt; color: var(--dark); margin-bottom: 2.6mm; padding-bottom: 2.4mm; border-bottom: 1px solid var(--line2); }
+  .icw { width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .q ul { margin: 0; padding-left: 4.2mm; font-size: 9.2pt; line-height: 1.44; }
+  .q li { margin: .8mm 0; }
+  .q li::marker { color: var(--c); }
+  .q p { font-size: 9.2pt; line-height: 1.44; margin: 0 0 1.6mm; }
+  .q p:last-child { margin-bottom: 0; }
+
+  /* ---------- Figures ---------- */
+  .fig { border: 1px solid var(--line); border-top: 3px solid var(--dark); padding: 4.5mm 4.5mm 3mm; background: #fff; break-inside: avoid; }
+  .fig svg { display: block; width: 100%; height: auto; }
+  .cap { font-size: 8.3pt; color: var(--mute); margin: 2.6mm 0 0; }
+  .cap b { color: var(--ink2); }
+  .fig .cap { margin-top: 3.4mm; padding-top: 2.4mm; border-top: 1px solid var(--line2); }
+
+  /* ---------- Scenarios ---------- */
+  .scn { border: 1px solid var(--line); border-top: 3px solid var(--dark); margin-bottom: 5mm; background: #fff; break-inside: avoid; }
+  .scn-h { display: grid; grid-template-columns: auto 1fr auto; column-gap: 4mm; align-items: center; padding: 3mm 4.2mm; background: var(--soft); border-bottom: 1px solid var(--line); }
+  .scn-tag { font-size: 7.1pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--dark); padding: 1.1mm 2.6mm; border-radius: 2px; }
+  .scn-h h3 { margin: 0; font-size: 11.2pt; line-height: 1.3; color: var(--dark); }
+  .scn-ref { font-size: 8pt; color: var(--mute); white-space: nowrap; }
+  .scn-b { padding: 4mm 4.2mm; }
+  .scn-b p { font-size: 9.5pt; margin: 0 0 2mm; }
+  .scn-b p:last-child { margin-bottom: 0; }
+  .flow { display: flex; align-items: stretch; margin-bottom: 3.8mm; }
+  .st { flex: 1 1 0; border: 1px solid var(--line); border-top: 2.5px solid var(--dark2); background: #fff; padding: 2.4mm 2.8mm 2.6mm; font-size: 8.6pt; line-height: 1.38; }
+  .st .sn { display: block; font-size: 6.9pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--dark2); margin-bottom: .9mm; }
+  .st.end { border-color: #EBBDB8; border-top-color: var(--k); background: var(--ks); }
+  .st.end .sn { color: var(--k); }
+  .st.good { border-color: #B9DDC9; border-top-color: var(--ok); background: var(--oks); }
+  .st.good .sn { color: var(--ok); }
+  .st.ask { border-color: #E6CF95; border-top-color: var(--s); background: var(--ss); }
+  .st.ask .sn { color: #7A5207; }
+  .ar { flex: 0 0 5.5mm; display: flex; align-items: center; justify-content: center; color: var(--dark2); }
+  .ar .ic { width: 3.6mm; height: 3.6mm; }
+  .note-line { display: flex; gap: 2.4mm; align-items: flex-start; font-size: 9pt; color: var(--ink2); background: var(--soft); border-left: 3px solid var(--brand); padding: 2.2mm 3.2mm; margin-top: 2.8mm; }
+  .note-line .ic { color: var(--brand); margin-top: .5mm; }
+
+  /* ---------- Findings ---------- */
+  .finding { border: 1px solid var(--line); border-left: 4px solid var(--c); margin: 0 0 5.5mm; background: #fff; }
+  .finding.keep { break-inside: avoid; }
+  .f-head { display: grid; grid-template-columns: 15mm 1fr auto; align-items: stretch; background: var(--soft); border-bottom: 1px solid var(--line); break-inside: avoid; break-after: avoid; }
+  .f-id { display: flex; align-items: center; justify-content: center; background: var(--c); color: #fff; font-size: 12pt; font-weight: 700; letter-spacing: -.01em; line-height: 1; }
+  .f-head h3 { margin: 0; align-self: center; padding: 3mm 4mm; font-size: 11.4pt; line-height: 1.3; color: var(--dark); }
+  .f-tags { display: flex; gap: 3mm; align-items: center; padding-right: 4mm; }
+  .f-grid { margin: 0; }
+  .f-row { display: grid; grid-template-columns: 30mm 1fr; column-gap: 4mm; padding: 2.5mm 4mm; border-top: 1px solid var(--line2); break-inside: avoid; font-size: 9.3pt; line-height: 1.46; }
+  .f-row:first-child { border-top: 0; }
+  .f-row dt { font-size: 7.2pt; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--mute); padding-top: .7mm; line-height: 1.4; }
+  .f-row dd { margin: 0; min-width: 0; }
+  .f-row dd > p:last-child, .f-row dd > ol:last-child, .f-row dd > ul:last-child { margin-bottom: 0; }
+  .f-row ol, .f-row ul { margin: 0 0 2mm; padding-left: 4.6mm; }
+  .f-row li { margin: 0 0 1.1mm; }
+  .f-row li:last-child { margin-bottom: 0; }
+  .f-row.rec { background: var(--brandsoft); border-top-color: #DACBF8; }
+  .f-row.rec dt { color: var(--brand); }
+  .f-row.rec li::marker { color: var(--brand); font-weight: 700; }
+
+  .cmd { margin: 1.5mm 0 3mm; font-family: var(--mono); font-size: 8.2pt; line-height: 1.45; background: #1F1B26; color: #E7E4EE; }
+  .cmd th { background: #131017; color: #A39FAB; font-family: var(--sans); font-size: 6.9pt; padding: 1.6mm 3mm; border: 0; }
+  .cmd td { padding: 1.4mm 3mm; border-bottom: 1px solid rgba(255, 255, 255, .08); background: transparent !important; }
+  .cmd tr:last-child td { border-bottom: 0; }
+  .cmd td:first-child { color: #fff; width: 54%; }
+  .cmd td:first-child::before { content: "> "; color: #C6A0FF; }
+  .cmd td:last-child { color: #9BE0B4; }
+  .cmd .n { color: #A39FAB; font-family: var(--sans); font-size: 7.6pt; }
+
+  .hdrs { list-style: none; margin: 1.5mm 0 0 !important; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 1.4mm 3mm; }
+  .hdrs li { display: flex; align-items: center; gap: 2mm; margin: 0; font-size: 8.6pt; padding: 1.2mm 2.4mm; border: 1px solid #F0C9C5; background: var(--ks); border-radius: 2px; }
+  .hdrs .ic { color: var(--k); width: 3.2mm; height: 3.2mm; }
+  .hdrs code { background: none; border: 0; padding: 0; }
+  .hdrs .miss { margin-left: auto; font-size: 6.8pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--k); }
+
+  /* ---------- Adequate controls ---------- */
+  .okchip { display: inline-flex; align-items: center; gap: 1.2mm; font-size: 7.2pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); background: var(--oks); border: 1px solid #B9DDC9; border-radius: 9px; padding: .5mm 2.4mm .5mm 1.8mm; white-space: nowrap; }
+  .okchip .ic { width: 2.8mm; height: 2.8mm; }
+
+  /* ---------- Remediation plan ---------- */
+  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 1.2mm; margin-bottom: 4.5mm; break-inside: avoid; }
+  .lane-h {
+    color: #fff; background: var(--c); padding: 2.4mm 6mm 2.4mm 8mm; min-height: 13.5mm;
+    display: flex; flex-direction: column; justify-content: center; font-weight: 700; font-size: 10pt; line-height: 1.25;
+    clip-path: polygon(0 0, calc(100% - 4.5mm) 0, 100% 50%, calc(100% - 4.5mm) 100%, 0 100%, 4.5mm 50%);
+  }
+  .lane:first-child .lane-h { padding-left: 4.8mm; clip-path: polygon(0 0, calc(100% - 4.5mm) 0, 100% 50%, calc(100% - 4.5mm) 100%, 0 100%); }
+  .lane-h small { font-size: 6.9pt; letter-spacing: .12em; text-transform: uppercase; opacity: .82; margin-bottom: .4mm; }
+  .lane-h em { font-style: normal; font-weight: 400; font-size: 8pt; opacity: .9; margin-top: .3mm; }
+  td.stg { width: 12mm; }
+  .num { width: 6.2mm; height: 6.2mm; border-radius: 50%; background: var(--c); color: #fff; font-size: 8.4pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .when { display: inline-block; font-size: 6.7pt; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--brand); background: var(--brandsoft); border: 1px solid #D2BFF5; border-radius: 2px; padding: .2mm 1.6mm; margin-top: 1mm; }
+  .l1 { --c: var(--dark); } .l2 { --c: var(--dark2); } .l3 { --c: #7F3FE5; }
+
+  /* ---------- Limitations and close ---------- */
+  .lims { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm; }
+  .lim { border: 1px solid var(--line); border-top: 2.5px solid var(--mute); background: var(--soft); padding: 3mm 4mm 3.2mm; font-size: 9pt; line-height: 1.45; break-inside: avoid; }
+  .lim b { display: block; color: var(--dark); font-size: 9.8pt; margin-bottom: .9mm; }
+  .closing { margin-top: 4mm; padding-top: 2.8mm; border-top: 1.2pt solid var(--dark); font-size: 8.2pt; line-height: 1.5; color: var(--mute); break-inside: avoid; break-before: avoid; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M6.4 17.6L17.6 6.4" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 7.6V12l3 2.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><text x="12" y="18.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="currentColor">?</text></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 11v5.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h7.6l3.9 3.9v13.1h-11.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3.6v4h4M9.3 12h5.4M9.3 15.6h5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="hb-full" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6" fill="currentColor" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="hb-half" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6" fill="#fff" stroke="currentColor" stroke-width="1.2"/><path d="M7 1.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></symbol>
+  <symbol id="hb-empty" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6" fill="#fff" stroke="currentColor" stroke-width="1.2"/></symbol>
+</svg>
+
+<section class="sheet cover" aria-label="Cover">
+  <svg class="cv-art" viewBox="0 0 210 297" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="cv-glow" cx="210" cy="0" r="170" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#8E48FF" stop-opacity=".58"/>
+        <stop offset="1" stop-color="#8E48FF" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="cv-glow2" cx="0" cy="297" r="150" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#723ACC" stop-opacity=".34"/>
+        <stop offset="1" stop-color="#723ACC" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect x="0" y="0" width="210" height="297" fill="url(#cv-glow)"/>
+    <rect x="0" y="0" width="210" height="297" fill="url(#cv-glow2)"/>
+    <g fill="none" stroke="#C6A0FF" stroke-opacity=".18" stroke-width=".3">
+      <circle cx="210" cy="0" r="35"/><circle cx="210" cy="0" r="60"/><circle cx="210" cy="0" r="85"/>
+      <circle cx="210" cy="0" r="110"/><circle cx="210" cy="0" r="135"/><circle cx="210" cy="0" r="160"/>
+      <circle cx="210" cy="0" r="185"/>
+    </g>
+    <path d="M189.5 56.4L155.4 65.1L108 41.2M155.4 65.1L146.6 119.2L87.4 102.8M155.4 65.1L181.5 106.3" fill="none" stroke="#C6A0FF" stroke-opacity=".62" stroke-width=".5"/>
+    <g fill="#C6A0FF">
+      <circle cx="189.5" cy="56.4" r="1.3"/><circle cx="155.4" cy="65.1" r="2.3"/><circle cx="108" cy="41.2" r="1.6"/>
+      <circle cx="146.6" cy="119.2" r="1.6"/><circle cx="87.4" cy="102.8" r="1.3"/><circle cx="181.5" cy="106.3" r="1.3"/>
+    </g>
+    <circle cx="155.4" cy="65.1" r="5.4" fill="none" stroke="#C6A0FF" stroke-opacity=".5" stroke-width=".4"/>
+    <circle cx="155.4" cy="65.1" r="9.2" fill="none" stroke="#C6A0FF" stroke-opacity=".2" stroke-width=".3"/>
+  </svg>
+  <div class="cv-bar">
+    <span class="cv-kicker">Security Assessment Report</span>
+    <span class="cv-class">Confidential</span>
+  </div>
+  <div class="cv-title">
+    <div class="cv-rule"></div>
+    <h1>{{system_name}}</h1>
+    <p class="cv-sub">Verified findings, how they can be used, the impact if they stay open, and a plan to fix them.</p>
+  </div>
+  <div class="cv-facts">
+    <div><span>Test date</span><b>{{test_date}}</b></div>
+    <div><span>Classification</span><b>{{classification_short}}</b></div>
+    <div><span>Document</span><b>Security Assessment Report</b></div>
+  </div>
+</section>
+
+<main class="sheet body-sheet">
+
+<section class="sec" id="s0" aria-label="About this document">
+  <header class="sec-head">
+    <div class="sec-no"><svg class="ic"><use href="#i-doc"/></svg></div>
+    <div><div class="kicker">About this document</div><h2>Document details and contents</h2></div>
+  </header>
+  <div class="front-grid">
+    <div>
+      <div class="kicker">Document</div>
+      <dl class="meta">
+        <div><dt>System</dt><dd>{{system}}</dd></div>
+        <div><dt>Test position</dt><dd>{{test_position}}</dd></div>
+        <div><dt>Test date</dt><dd>{{test_date}}</dd></div>
+        <div><dt>Authorization</dt><dd>{{authorization}}</dd></div>
+        <div><dt>Method</dt><dd>{{method}}</dd></div>
+        <div><dt>Classification</dt><dd>{{classification}}</dd></div>
+      </dl>
+    </div>
+    <nav aria-label="Contents">
+      <div class="kicker">Contents</div>
+      <ol class="toc">
+        <li><a href="#s1"><span class="no">01</span><span><span class="t">Executive summary</span><span class="d">What was found, how serious it is, and the decisions asked of management.</span></span></a></li>
+        <li><a href="#s2"><span class="no">02</span><span><span class="t">Scope and approach</span><span class="d">What was tested, what was left out, and what remains unproven.</span></span></a></li>
+        <li><a href="#s3"><span class="no">03</span><span><span class="t">Architecture and exposure</span><span class="d">What was reachable from the test position.</span></span></a></li>
+        <li><a href="#s4"><span class="no">04</span><span><span class="t">Attack scenarios</span><span class="d">How a finding can be used in practice, step by step.</span></span></a></li>
+        <li><a href="#s5"><span class="no">05</span><span><span class="t">Detailed findings</span><span class="d">Evidence, impact, and a recommendation for each finding.</span></span></a></li>
+        <li><a href="#s6"><span class="no">06</span><span><span class="t">Controls that held</span><span class="d">Basic controls that already work.</span></span></a></li>
+        <li><a href="#s7"><span class="no">07</span><span><span class="t">Remediation plan</span><span class="d">Actions in three stages, each with a test for when it is done.</span></span></a></li>
+        <li><a href="#s8"><span class="no">08</span><span><span class="t">Limitations</span><span class="d">What to keep in mind when reading this report.</span></span></a></li>
+      </ol>
+    </nav>
+  </div>
+  <div class="cv-note"><svg class="ic"><use href="#i-info"/></svg><div><b>Important.</b> {{cover_note}}</div></div>
+</section>
+
+<section class="sec pb" id="s1">
+  <header class="sec-head">
+    <div class="sec-no">01</div>
+    <div>
+      <div class="kicker">Executive summary</div>
+      <h2>{{summary_title}}</h2>
+    </div>
+  </header>
+  <div class="exec">
+    <div>
+      <p class="lead">{{lead}}</p>
+      <p>{{context}}</p>
+      <div class="risk">
+        <div class="kicker">Primary risk</div>
+        <p><strong>{{primary_risk_title}}</strong> {{primary_risk}}</p>
+      </div>
+    </div>
+    <aside class="glance">
+      <div class="kicker">Results at a glance</div>
+      <div class="donut-row">
+        <svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Findings by severity">
+          <g transform="rotate(-90 60 60)" fill="none" stroke-width="15">
+            <circle cx="60" cy="60" r="42" stroke="#E9E7ED" stroke-dasharray="263.89 263.89"/>
+          </g>
+          <text x="60" y="64" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="29" font-weight="700" letter-spacing="-.6" fill="#19161D">{{finding_count}}</text>
+          <text x="60" y="78" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" fill="#5E5966">findings</text>
+        </svg>
+        <ul class="lg">
+          <li><span class="sw" style="background:#B3261E"></span>Critical<b>{{n_critical}}</b></li>
+          <li><span class="sw" style="background:#CF5310"></span>High<b>{{n_high}}</b></li>
+          <li><span class="sw" style="background:#B57A14"></span>Medium<b>{{n_medium}}</b></li>
+          <li><span class="sw" style="background:#2A6AAF"></span>Low<b>{{n_low}}</b></li>
+          <li><span class="sw" style="background:#5E6A79"></span>Info<b>{{n_info}}</b></li>
+        </ul>
+      </div>
+      <div class="glance-ok"><span class="n">{{n_controls}}</span><span>basic controls judged adequate on the test date</span></div>
+    </aside>
+  </div>
+  <h3 class="sub-h">Findings by severity</h3>
+  <div class="sevrows">
+    <div class="sevrow c-k"><div class="sevtag"><span class="n">{{n_critical}}</span><span class="l">Critical</span></div><div class="sevtxt"><span>{{brief_critical}} <span class="ref">({{ref_critical}})</span></span></div></div>
+    <div class="sevrow c-t"><div class="sevtag"><span class="n">{{n_high}}</span><span class="l">High</span></div><div class="sevtxt"><span>{{brief_high}} <span class="ref">({{ref_high}})</span></span></div></div>
+    <div class="sevrow c-s"><div class="sevtag"><span class="n">{{n_medium}}</span><span class="l">Medium</span></div><div class="sevtxt"><span>{{brief_medium}} <span class="ref">({{ref_medium}})</span></span></div></div>
+    <div class="sevrow c-r"><div class="sevtag"><span class="n">{{n_low_info}}</span><span class="l">Low and informational</span></div><div class="sevtxt"><span>{{brief_low}} <span class="ref">({{ref_low}})</span></span></div></div>
+    <div class="sevrow c-ok"><div class="sevtag"><span class="n">{{n_controls}}</span><span class="l">Adequate controls</span></div><div class="sevtxt"><span>{{brief_controls}} <span class="ref">(Section 6)</span></span></div></div>
+  </div>
+  <div class="decision">
+    <h3>Decisions asked of management</h3>
+    <div class="col"><span class="when">This week</span><ol><li>{{decision_1}}</li><li>{{decision_2}}</li><li>{{decision_3}}</li></ol></div>
+    <div class="col"><span class="when">Next change window</span><p>{{decision_later}}</p></div>
+  </div>
+  <h3 class="sub-h pbp">Finding register</h3>
+  <table class="reg">
+    <thead><tr><th style="width:12mm">No.</th><th>Finding</th><th style="width:28mm">Severity</th><th style="width:42mm">Verification</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="no">5.1</td>
+        <td><a class="ttl" href="#t51">{{finding_title}}</a><span class="dsc">{{short_description}}</span></td>
+        <td><span class="badge c-k">Critical</span></td>
+        <td><span class="status"><svg class="hb"><use href="#hb-full"/></svg>Verified</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="legend">
+    <span><svg class="hb"><use href="#hb-full"/></svg><b>Verified:</b>&nbsp;reproduced in this test.</span>
+    <span><svg class="hb"><use href="#hb-half"/></svg><b>Partially verified:</b>&nbsp;the condition is proven; some behaviour was not tested.</span>
+    <span><svg class="hb"><use href="#hb-empty"/></svg><b>Observed, not tested:</b>&nbsp;seen in code or behaviour, not pursued further.</span>
+  </div>
+  <h3 class="sub-h">Findings by area and severity</h3>
+  <div class="heat">
+    <div class="hh corner">Area</div>
+    <div class="hh c-k">Critical</div><div class="hh c-t">High</div><div class="hh c-s">Medium</div><div class="hh c-r">Low</div><div class="hh c-i">Info</div>
+    <div class="ha"><span>{{area}}</span></div>
+    <div class="on c-k"><span class="chip c-k"><svg class="hb"><use href="#hb-full"/></svg>5.1</span></div>
+    <div></div><div></div><div></div><div></div>
+  </div>
+  <p class="cap">{{map_note}}</p>
+</section>
+
+<section class="sec pb" id="s2">
+  <header class="sec-head">
+    <div class="sec-no">02</div>
+    <div><div class="kicker">Scope and approach</div><h2>{{scope_title}}</h2></div>
+  </header>
+  <p class="intro">{{scope_intro}}</p>
+  <div class="quad">
+    <div class="q w3 c-ok"><div class="q-h"><span class="icw"><svg class="ic"><use href="#i-check"/></svg></span>In scope</div><ul><li>{{in_scope}}</li></ul></div>
+    <div class="q w3 c-i"><div class="q-h"><span class="icw"><svg class="ic"><use href="#i-ban"/></svg></span>Out of scope</div><ul><li>{{out_of_scope}}</li></ul></div>
+    <div class="q w4 c-s"><div class="q-h"><span class="icw"><svg class="ic"><use href="#i-clock"/></svg></span>Not finished</div><p>{{not_finished}}</p></div>
+    <div class="q w2 c-r"><div class="q-h"><span class="icw"><svg class="ic"><use href="#i-q"/></svg></span>Not proven</div><p>{{not_proven}}</p></div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <header class="sec-head">
+    <div class="sec-no">03</div>
+    <div><div class="kicker">Architecture and exposure</div><h2>{{architecture_title}}</h2></div>
+  </header>
+  <div class="fig">
+    <svg viewBox="0 0 720 162" role="img" aria-label="What was reachable from the test position" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
+      <rect x="1" y="5" width="198" height="150" fill="#F6F5F8" stroke="#CDC9D6"/>
+      <rect x="1" y="5" width="198" height="28" fill="#19161D"/>
+      <text x="100" y="23.5" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="1.5" fill="#FFFFFF">TESTER POSITION</text>
+      <text x="100" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#19161D">{{position_label}}</text>
+      <text x="100" y="101" text-anchor="middle" font-size="12" fill="#4A464F">{{position_detail}}</text>
+      <text x="100" y="139" text-anchor="middle" font-size="10.5" fill="#5E5966">only the segment tested</text>
+      <line x1="205" y1="86" x2="291" y2="86" stroke="#723ACC" stroke-width="2.6"/>
+      <polygon points="301,86 289,79.5 289,92.5" fill="#723ACC"/>
+      <rect x="223" y="56" width="58" height="19" rx="9.5" fill="#F3EDFF" stroke="#723ACC"/>
+      <text x="252" y="69.3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#723ACC">Proven</text>
+      <rect x="306" y="5" width="250" height="150" fill="#FFFFFF" stroke="#19161D" stroke-width="1.6"/>
+      <rect x="306" y="5" width="250" height="28" fill="#19161D"/>
+      <text x="431" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">{{server_label}}</text>
+      <text x="431" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#19161D">{{proven_service}}</text>
+      <text x="431" y="108" text-anchor="middle" font-size="12" fill="#4A464F">{{proven_port}}</text>
+      <line x1="557" y1="86" x2="578" y2="86" stroke="#A39FAB" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <rect x="578" y="27" width="141" height="118" fill="#F6F5F8" stroke="#A39FAB" stroke-dasharray="5 3"/>
+      <text x="648.5" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#4A464F">Not tested</text>
+      <text x="648.5" y="101" text-anchor="middle" font-size="11" fill="#5E5966">{{untested_segment}}</text>
+    </svg>
+    <p class="cap"><b>Figure 1.</b> {{figure_note}}</p>
+  </div>
+</section>
+
+<section class="sec pb" id="s4">
+  <header class="sec-head">
+    <div class="sec-no">04</div>
+    <div><div class="kicker">Attack scenarios</div><h2>How a finding can be used in practice</h2></div>
+  </header>
+  <article class="scn">
+    <div class="scn-h"><span class="scn-tag">Scenario A</span><h3>{{scenario_title}}</h3><span class="scn-ref">Related finding 5.1</span></div>
+    <div class="scn-b">
+      <div class="flow">
+        <div class="st"><span class="sn">Step 1</span>{{step_1}}</div>
+        <div class="ar"><svg class="ic"><use href="#i-arrow"/></svg></div>
+        <div class="st"><span class="sn">Step 2</span>{{step_2}}</div>
+        <div class="ar"><svg class="ic"><use href="#i-arrow"/></svg></div>
+        <div class="st end"><span class="sn">Outcome</span>{{outcome}}</div>
+      </div>
+      <p>{{scenario_narrative}}</p>
+      <div class="note-line"><svg class="ic"><use href="#i-info"/></svg><span><b>Conditions on the test day.</b> {{test_day_conditions}}</span></div>
+    </div>
+  </article>
+</section>
+
+<section class="sec pb" id="s5">
+  <header class="sec-head">
+    <div class="sec-no">05</div>
+    <div><div class="kicker">Detailed findings</div><h2>Evidence, impact, and a recommendation for each finding</h2></div>
+  </header>
+  <article class="finding c-k" id="t51">
+    <header class="f-head"><span class="f-id">5.1</span><h3>{{finding_title}}</h3><span class="f-tags"><span class="status"><svg class="hb"><use href="#hb-full"/></svg>Verified</span><span class="badge">Critical</span></span></header>
+    <dl class="f-grid">
+      <div class="f-row"><dt>Location</dt><dd>{{location}}</dd></div>
+      <div class="f-row"><dt>Evidence</dt><dd><p>{{evidence}}</p></dd></div>
+      <div class="f-row"><dt>Scenario</dt><dd>{{finding_scenario}}</dd></div>
+      <div class="f-row"><dt>Impact if left open</dt><dd>{{impact}}</dd></div>
+      <div class="f-row rec"><dt>Recommendation</dt><dd><ol><li>{{recommendation}}</li></ol></dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="sec" id="s6">
+  <header class="sec-head">
+    <div class="sec-no">06</div>
+    <div><div class="kicker">Controls that held</div><h2>Basic controls that already work</h2></div>
+  </header>
+  <table>
+    <thead><tr><th style="width:44mm">Control</th><th>Result on {{test_date}}</th><th style="width:32mm">Assessment</th></tr></thead>
+    <tbody>
+      <tr><td><span class="ttl">{{control_name}}</span></td><td>{{control_result}}</td><td><span class="okchip"><svg class="ic"><use href="#i-check"/></svg>Adequate</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec pb" id="s7">
+  <header class="sec-head">
+    <div class="sec-no">07</div>
+    <div><div class="kicker">Remediation plan</div><h2>{{plan_title}}</h2></div>
+  </header>
+  <div class="lanes">
+    <div class="lane l1"><div class="lane-h"><small>Stage 1</small>Close the exposure<em>Steps 1–3</em></div></div>
+    <div class="lane l2"><div class="lane-h"><small>Stage 2</small>Clarify and harden<em>Steps 4–5</em></div></div>
+    <div class="lane l3"><div class="lane-h"><small>Stage 3</small>Follow-up testing<em>Steps 6–7</em></div></div>
+  </div>
+  <table class="plan">
+    <thead><tr><th>No.</th><th>Action</th><th style="width:66mm">Done when</th></tr></thead>
+    <tbody>
+      <tr class="l1"><td class="stg"><span class="num">1</span></td><td>{{action}}<span class="rel"><span class="when">This week</span>Related finding: 5.1</span></td><td>{{done_when}}</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec" id="s8">
+  <header class="sec-head">
+    <div class="sec-no">08</div>
+    <div><div class="kicker">Limitations</div><h2>What to keep in mind when reading this report</h2></div>
+  </header>
+  <div class="lims">
+    <div class="lim"><b>One date, one picture</b>{{limit_as_of}}</div>
+    <div class="lim"><b>Segments not tested</b>{{limit_segment}}</div>
+    <div class="lim"><b>Areas not tested</b>{{limit_area}}</div>
+    <div class="lim"><b>Data not collected</b>{{limit_data}}</div>
+  </div>
+  <div class="closing">{{closing}}</div>
+</section>
+
+</main>
+
+</body>
+</html>
