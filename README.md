@@ -7,7 +7,7 @@
 **Kiro is the brain. [ARTEX](https://github.com/BaaRai/ARTEX) is the sandboxed hands.**
 A local MCP server lets Kiro plan and run an authorized penetration test inside an isolated, scope-locked Docker sandbox, then write a consultant-grade report — spending only Kiro credits, never an LLM API key.
 
-<img src="assets/hero.png" alt="Kiro ARTEX — AI penetration testing MCP server for the Kiro IDE: authorized pentest commands executed in a scope-gated ARTEX Docker sandbox, no API key required" width="860">
+<img src="assets/hero.jpg" alt="Kiro ARTEX — AI penetration testing MCP server for the Kiro IDE: authorized pentest commands executed in a scope-gated ARTEX Docker sandbox, no API key required" width="860">
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-green.svg)](https://modelcontextprotocol.io)
