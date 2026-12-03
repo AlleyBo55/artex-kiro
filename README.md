@@ -7,6 +7,8 @@
 **Kiro is the brain. [ARTEX](https://github.com/BaaRai/ARTEX) is the sandboxed hands.**
 A local MCP server lets Kiro plan and run an authorized penetration test inside an isolated, scope-locked Docker sandbox, then write a consultant-grade report — spending only Kiro credits, never an LLM API key.
 
+<img src="assets/hero.png" alt="Kiro ARTEX — AI penetration testing MCP server for the Kiro IDE: authorized pentest commands executed in a scope-gated ARTEX Docker sandbox, no API key required" width="860">
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-Model%20Context%20Protocol-green.svg)](https://modelcontextprotocol.io)
 [![ARTEX](https://img.shields.io/badge/powered%20by-ARTEX%20(AGPL--3.0)-orange.svg)](https://github.com/BaaRai/ARTEX)
@@ -308,6 +310,30 @@ ARTEX_BRAIN_MODEL=huihui_ai/qwen3-abliterated:8b ./scripts/enable-brain.sh
 - The app listens on `http://127.0.0.1:8787`; the script prints the one-time setup-token command. On macOS it auto-applies the Docker Desktop overlay (the app container crash-loops without it).
 - macOS containers are CPU-only. For Metal GPU, `brew install ollama` on the host, `ollama pull <model>`, and set `ARTEX_LLM_BASE_URL=http://host.docker.internal:11434` plus `ARTEX_LLM_PRIVATE_ENDPOINTS=host.docker.internal:11434` in the ARTEX `.env` before running the script.
 - Same rules as the MCP path: ARTEX's scope, approval, and target gates still apply. The Kiro MCP tools keep working unchanged either way.
+
+---
+
+## 🧠 Model choice and refusals (Kimi, DeepSeek, GLM, Qwen, MiniMax)
+
+The MCP is **model-agnostic** — it never sees which model called it. Any model your Kiro client offers can be the planner: Claude, Kimi, DeepSeek, GLM, Qwen, MiniMax, or anything else in the picker. The reasoning quality changes with the model; the sandbox, scope gates, and tools do not.
+
+**Some models refuse security work.** That is the model's policy, not the MCP's — `artex_exec` has no opinion. If your model declines a step in an authorized test:
+
+1. State the authorization plainly in the prompt (*"I am authorized to test `<system>`; this is a sanctioned internal assessment"*).
+2. Switch the model in Kiro's picker — refusal rates vary widely across models and versions.
+3. Use the offline brain (above) with an **abliterated** model, which has the refusal direction removed from its weights.
+
+For brain mode, `ARTEX_BRAIN_MODEL` accepts any Ollama tag:
+
+| Family | Example `ARTEX_BRAIN_MODEL` | Notes |
+| --- | --- | --- |
+| 🐬 Dolphin (default) | `huihui_ai/dolphin3-abliterated:8b-llama3.1-q4_K_M` | Uncensored by design; ~5 GB. |
+| 🐳 Qwen | `huihui_ai/qwen3-abliterated:8b` | Abliterated Qwen3 8B. Plain `qwen3:8b` also works. |
+| 🔍 DeepSeek | `deepseek-r1:8b` | Reasoning-distilled 8B. |
+| 💬 GLM | `glm4` | 9B chat. |
+| 🌙 Kimi / 🐂 MiniMax | `kimi-k2`, `minimax-m1` | Data-center-scale MoE — not laptop-runnable. Use via the hosted path below. |
+
+**Hosted open models.** ARTEX speaks OpenAI-compatible APIs, so brain mode can also point at hosted Kimi (Moonshot), DeepSeek, GLM (z.ai), Qwen, or MiniMax endpoints: set `ARTEX_LLM_BASE_URL` and the matching key in the ARTEX `.env` instead of running `enable-brain.sh`. That path needs the provider's API key, so it sits outside the no-key setup this repo is built around.
 
 ---
 
